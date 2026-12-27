@@ -154,7 +154,7 @@
       white-space: nowrap;
     }
     .btn-secondary {
-      background: #26344f;
+      background: #27272a;
       color: var(--text);
     }
     .btn-block { width: 100%; margin-top: 8px; }
@@ -292,6 +292,13 @@
       <div class="kpi"><div class="val val-m1" id="kpiM1">0</div><div class="lbl">WIN M1</div></div>
       <div class="kpi"><div class="val val-loss" id="kpiLoss">0</div><div class="lbl">LOSS</div></div>
     </div>
+    <div id="overallRateBar" style="margin-top:8px; font-size:11px; color:var(--muted); background:rgba(15,23,42,0.85); border:1px solid var(--border); border-radius:10px; padding:6px 10px;">
+      % ชนะ-แพ้รวมทั้งหมด: <strong id="kpiWinRate" style="color:#4ade80;">0%</strong> | แพ้: <strong id="kpiLossRate" style="color:#fb7185;">0%</strong> <span id="kpiRateBreakdown" style="color:var(--muted);"></span>
+    </div>
+  </div>
+      <div class="kpi"><div class="val val-m1" id="kpiM1">0</div><div class="lbl">WIN M1</div></div>
+      <div class="kpi"><div class="val val-loss" id="kpiLoss">0</div><div class="lbl">LOSS</div></div>
+    </div>
   </div>
 
   <div class="tabs">
@@ -321,6 +328,13 @@
         <span class="badge" style="background:var(--t4-bg);color:var(--t4-tx)">Tier 4-5: M1=1</span>
         <span class="badge" style="background:var(--no-bg);color:var(--no-tx)">ไม่พบ M1</span>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>ช่วงเวลาแนะนำ (คำนวณจาก % WIN M1 รายชั่วโมง)</span>
+      </div>
+      <div id="timeSlotSummary"></div>
     </div>
 
     <div class="card">
@@ -354,7 +368,10 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span>หรือวางข้อความจากแอปโดยตรง</span></div>
+      <div class="card-title">
+        <span>หรือวางข้อความจากแอปโดยตรง</span>
+        <button class="btn btn-secondary" id="btnClearTextarea" type="button" style="padding:5px 10px; font-size:11px;">ล้างช่องวาง</button>
+      </div>
       <textarea id="rawTextarea" rows="7" placeholder="วางข้อความจาก SALA VIP THAILAND ที่นี่..."></textarea>
       <button class="btn btn-block" id="btnParseText">ประมวลผลและบันทึกทับข้อมูลเดิม</button>
       <button class="btn btn-secondary btn-block" id="btnResetDefault">รีเซ็ตกลับเป็นข้อมูลเริ่มต้น (300 ไม้)</button>
@@ -438,12 +455,21 @@
         a.asset.localeCompare(b.asset)
       );
 
+      const totalCounted = winAll + lossAll;
+      const winPct = totalCounted > 0 ? ((winAll / totalCounted) * 100).toFixed(1) : '0.0';
+      const lossPct = totalCounted > 0 ? ((lossAll / totalCounted) * 100).toFixed(1) : '0.0';
+      const m1Pct = totalCounted > 0 ? ((winM1 / totalCounted) * 100).toFixed(1) : '0.0';
+
       document.getElementById('kpiTotal').textContent = records.length;
       document.getElementById('kpiWin').textContent = winAll;
       document.getElementById('kpiM1').textContent = winM1;
       document.getElementById('kpiLoss').textContent = lossAll;
+      document.getElementById('kpiWinRate').textContent = `${winPct}%`;
+      document.getElementById('kpiLossRate').textContent = `${lossPct}%`;
+      document.getElementById('kpiRateBreakdown').textContent = `(M1 ${m1Pct}% จาก ${totalCounted} ไม้ที่คิดผล)`;
       document.getElementById('assetCountLabel').textContent = `${assetStats.length} สินทรัพย์`;
 
+      renderTimeSlots();
       renderTopM1();
       render100List();
       runCheck();
@@ -474,23 +500,109 @@
       if (!match) {
         box.innerHTML = `
           <div class="result-box no">
-            <div class="res-name">${qRaw}</div>
+            <div class="res-name">${escapeHtml(qRaw)}</div>
             <div class="res-tier" style="color:var(--no-tx)">ไม่พบในสถิติ</div>
           </div>`;
         return;
       }
 
+      const perfectBadges = [];
+      if (match.total > 0 && match.win_m1 === match.total) perfectBadges.push('ชนะ 100% ที่ไม้ 1 (M1)');
+      if (match.total > 0 && match.win_m2 === match.total) perfectBadges.push('ชนะ 100% ที่ไม้ 2 (M2)');
+      if (match.total > 0 && match.win_m3 === match.total) perfectBadges.push('ชนะ 100% ที่ไม้ 3 (M3)');
+
+      const perfectHtml = perfectBadges.length > 0
+        ? `<div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:5px;">${
+            perfectBadges.map(b => `<span class="badge" style="background:rgba(34,197,94,0.2); color:#86efac; border:1px solid #22c55e;">★ ${escapeHtml(b)}</span>`).join('')
+          }</div>`
+        : `<div style="margin-top:8px; font-size:11px; color:#cbd5e1; opacity:0.85;">สถานะไม้ 2–3 (100%): ไม่มี (M2 ${match.win_m2}/${match.total}, M3 ${match.win_m3}/${match.total})</div>`;
+
+      const winAllRate = match.total > 0 ? ((match.win_all / match.total) * 100).toFixed(0) : '0';
+
       box.innerHTML = `
         <div class="result-box ${match.tier.cls}">
-          <div class="res-name">${match.asset}</div>
+          <div class="res-name">${escapeHtml(match.asset)}</div>
           <div class="res-tier" style="color:${match.tier.color}">${match.tier.label}</div>
+          ${perfectHtml}
           <div class="res-grid">
             <div class="res-stat"><div class="num">${match.win_m1}</div><div class="cap">WIN M1</div></div>
             <div class="res-stat"><div class="num">${(match.m1_rate * 100).toFixed(0)}%</div><div class="cap">% M1</div></div>
             <div class="res-stat"><div class="num">${match.total}</div><div class="cap">รวม(ไม้)</div></div>
-            <div class="res-stat"><div class="num">${match.loss}</div><div class="cap">LOSS</div></div>
+            <div class="res-stat"><div class="num">${winAllRate}%</div><div class="cap">% ชนะรวม</div></div>
+          </div>
+          <div style="margin-top:6px; font-size:11px; color:#cbd5e1; text-align:right;">
+            M1: ${match.win_m1} | M2: ${match.win_m2} | M3: ${match.win_m3} | LOSS: ${match.loss}
           </div>
         </div>`;
+    }
+
+    function renderTimeSlots() {
+      const container = document.getElementById('timeSlotSummary');
+      if (!container) return;
+
+      const hourMap = new Map();
+      for (const r of records) {
+        const t = (r.time || '').trim();
+        const res = (r.result || '').trim().toUpperCase();
+        const m = t.match(/^(\d{2}):(\d{2})$/);
+        if (!m) continue;
+        const hh = m[1];
+        if (!hourMap.has(hh)) {
+          hourMap.set(hh, { hour: hh, total: 0, win_m1: 0, win_all: 0, loss: 0 });
+        }
+        const h = hourMap.get(hh);
+        h.total++;
+        if (res === 'WIN M1') { h.win_m1++; h.win_all++; }
+        else if (res === 'WIN M2' || res === 'WIN M3') { h.win_all++; }
+        else if (res === 'LOSS') { h.loss++; }
+      }
+
+      const slots = Array.from(hourMap.values()).map(h => {
+        h.m1_rate = h.total > 0 ? (h.win_m1 / h.total) * 100 : 0;
+        h.win_rate = h.total > 0 ? (h.win_all / h.total) * 100 : 0;
+        return h;
+      });
+
+      if (slots.length === 0) {
+        container.innerHTML = '<div class="empty-note">ไม่พบข้อมูลเวลาสำหรับคำนวณ</div>';
+        return;
+      }
+
+      const sortedBest = slots.slice().sort((a, b) =>
+        b.m1_rate - a.m1_rate || b.win_m1 - a.win_m1 || b.total - a.total || a.hour.localeCompare(b.hour)
+      );
+      const top3 = sortedBest.slice(0, 3);
+
+      const sortedWorst = slots.slice().sort((a, b) =>
+        a.m1_rate - b.m1_rate || b.loss - a.loss || b.total - a.total || a.hour.localeCompare(b.hour)
+      );
+      const worst1 = sortedWorst[0];
+
+      const bestHtml = top3.map((s, i) => `
+        <div class="list-item" style="border-color: var(--t1-bd); background: var(--t1-bg);">
+          <div class="left">
+            <span class="rank" style="color:var(--t1-tx); font-weight:800;">#${i + 1}</span>
+            <span class="asset-name">${s.hour}:00 - ${s.hour}:59</span>
+          </div>
+          <span class="pill pill-m1">M1: ${s.m1_rate.toFixed(1)}% (${s.win_m1}/${s.total})</span>
+        </div>
+      `).join('');
+
+      const worstHtml = `
+        <div class="list-item" style="border-color: var(--no-bd); background: var(--no-bg); margin-top:4px;">
+          <div class="left">
+            <span class="rank" style="color:var(--no-tx); font-weight:800;">✕</span>
+            <span class="asset-name">${worst1.hour}:00 - ${worst1.hour}:59</span>
+          </div>
+          <span class="pill" style="background:var(--no-bg); color:var(--no-tx); border:1px solid var(--no-bd);">M1: ${worst1.m1_rate.toFixed(1)}% (${worst1.win_m1}/${worst1.total})</span>
+        </div>`;
+
+      container.innerHTML = `
+        <div style="font-size:11px; color:var(--t1-tx); font-weight:700; margin-bottom:5px;">★ ควรเข้าเล่น 3 ลำดับแรก (M1 % สูงสุด)</div>
+        ${bestHtml}
+        <div style="font-size:11px; color:var(--no-tx); font-weight:700; margin:10px 0 5px;">⚠ ไม่ควรเข้าเล่น 1 ลำดับ (M1 % ต่ำสุด)</div>
+        ${worstHtml}
+      `;
     }
 
     function renderTopM1() {
@@ -619,6 +731,13 @@
       reader.readAsText(file, 'UTF-8');
     });
 
+    document.getElementById('btnClearTextarea').addEventListener('click', () => {
+      const ta = document.getElementById('rawTextarea');
+      ta.value = '';
+      ta.focus();
+      showStatus('ล้างช่องวางข้อความเรียบร้อยแล้ว พร้อมวางข้อมูลใหม่', true);
+    });
+
     document.getElementById('btnParseText').addEventListener('click', () => {
       applyParsed(parseRawText(document.getElementById('rawTextarea').value));
     });
@@ -629,6 +748,15 @@
       computeStats();
       showStatus('รีเซ็ตกลับเป็นข้อมูลเริ่มต้น 300 ไม้เรียบร้อยแล้ว', true);
     });
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     // Init
     loadRecords();
