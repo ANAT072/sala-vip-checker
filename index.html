@@ -7,29 +7,29 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-dark: #0b1120;
-      --bg-card: #151e32;
-      --bg-input: #0f172a;
-      --border: #26344f;
+      --bg-dark: #07111e;
+      --bg-card: #0e1e30;
+      --bg-input: #091624;
+      --border: #1b3650;
       --accent: #06b6d4;
-      --accent-glow: rgba(6, 182, 212, 0.25);
-      --text: #f8fafc;
+      --accent-glow: rgba(6, 182, 212, 0.30);
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --t1-bg: rgba(22, 163, 74, 0.18);
-      --t1-bd: #22c55e;
-      --t1-tx: #86efac;
-      --t2-bg: rgba(16, 185, 129, 0.16);
-      --t2-bd: #10b981;
-      --t2-tx: #6ee7b7;
-      --t3-bg: rgba(234, 179, 8, 0.16);
-      --t3-bd: #eab308;
-      --t3-tx: #fde047;
+      --t1-bg: rgba(16, 185, 129, 0.16);
+      --t1-bd: #10b981;
+      --t1-tx: #6ee7b7;
+      --t2-bg: rgba(20, 184, 166, 0.16);
+      --t2-bd: #14b8a6;
+      --t2-tx: #5eead4;
+      --t3-bg: rgba(245, 158, 11, 0.16);
+      --t3-bd: #f59e0b;
+      --t3-tx: #fcd34d;
       --t4-bg: rgba(56, 189, 248, 0.15);
       --t4-bd: #38bdf8;
       --t4-tx: #7dd3fc;
-      --no-bg: rgba(239, 68, 68, 0.16);
-      --no-bd: #ef4444;
-      --no-tx: #fca5a5;
+      --no-bg: rgba(244, 63, 94, 0.15);
+      --no-bd: #f43f5e;
+      --no-tx: #fda4af;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -44,16 +44,16 @@
     .header {
       text-align: center;
       padding: 14px 12px;
-      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+      background: linear-gradient(135deg, #0d2137 0%, #07111e 65%, #0c2b3e 100%);
       border: 1px solid var(--border);
       border-radius: 16px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .header h1 {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 800;
-      color: var(--accent);
-      letter-spacing: 0.5px;
+      color: #22d3ee;
+      letter-spacing: 0.6px;
     }
     .header .sub {
       font-size: 11px;
@@ -67,17 +67,62 @@
       margin-top: 10px;
     }
     .kpi {
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(7, 17, 30, 0.85);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 6px 4px;
+      padding: 7px 4px;
       text-align: center;
     }
-    .kpi .val { font-size: 15px; font-weight: 800; }
-    .kpi .lbl { font-size: 10px; color: var(--muted); margin-top: 1px; }
-    .val-win { color: #4ade80; }
-    .val-m1 { color: #38bdf8; }
+    .kpi .val { font-size: 16px; font-weight: 800; }
+    .kpi .lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .val-win { color: #34d399; }
+    .val-m1 { color: #22d3ee; }
     .val-loss { color: #fb7185; }
+
+    .rate-bar {
+      margin-top: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(7, 17, 30, 0.72);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+    .rate-bar .hl-win { color: #34d399; font-weight: 700; }
+    .rate-bar .hl-loss { color: #fb7185; font-weight: 700; }
+    .rate-bar .hl-m1 { color: #22d3ee; font-weight: 700; }
+
+    /* Streak Cards (Red-circled section fix) */
+    .streak-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .streak-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .streak-card .s-val {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .streak-card .s-lbl {
+      font-size: 11px;
+      color: #cbd5e1;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .streak-card .s-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
 
     .tabs {
       display: grid;
@@ -98,7 +143,7 @@
     }
     .tab-btn.active {
       background: var(--accent);
-      color: #0b1120;
+      color: #04101a;
       border-color: var(--accent);
       box-shadow: 0 0 12px var(--accent-glow);
     }
@@ -144,7 +189,7 @@
     }
     .btn {
       background: var(--accent);
-      color: #0b1120;
+      color: #04101a;
       border: none;
       border-radius: 10px;
       padding: 10px 12px;
@@ -154,7 +199,7 @@
       white-space: nowrap;
     }
     .btn-secondary {
-      background: #27272a;
+      background: #1b3650;
       color: var(--text);
     }
     .btn-block { width: 100%; margin-top: 8px; }
@@ -230,10 +275,25 @@
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 8px;
+      white-space: nowrap;
     }
     .pill-m1 { background: var(--t1-bg); color: var(--t1-tx); border: 1px solid var(--t1-bd); }
     .pill-m2 { background: var(--t3-bg); color: var(--t3-tx); border: 1px solid var(--t3-bd); }
     .pill-m3 { background: var(--t4-bg); color: var(--t4-tx); border: 1px solid var(--t4-bd); }
+
+    .hour-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.10);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      margin-bottom: 7px;
+      font-size: 13px;
+    }
+    .hour-item .h-rank { color: #34d399; font-weight: 800; margin-right: 8px; }
+    .hour-item .h-time { font-weight: 700; color: var(--text); }
 
     .sub-tabs {
       display: grid;
@@ -252,8 +312,8 @@
       cursor: pointer;
     }
     .sub-btn.active {
-      background: #1e293b;
-      color: var(--accent);
+      background: #13314c;
+      color: #22d3ee;
       border-color: var(--accent);
     }
 
@@ -268,7 +328,7 @@
       color: var(--muted);
       font-size: 13px;
     }
-    .file-drop strong { color: var(--accent); display: block; margin-bottom: 4px; }
+    .file-drop strong { color: #22d3ee; display: block; margin-bottom: 4px; }
     .status-msg {
       margin-top: 8px;
       font-size: 12px;
@@ -292,12 +352,20 @@
       <div class="kpi"><div class="val val-m1" id="kpiM1">0</div><div class="lbl">WIN M1</div></div>
       <div class="kpi"><div class="val val-loss" id="kpiLoss">0</div><div class="lbl">LOSS</div></div>
     </div>
-    <div id="overallRateBar" style="margin-top:8px; font-size:11px; color:var(--muted); background:rgba(15,23,42,0.85); border:1px solid var(--border); border-radius:10px; padding:6px 10px;">
-      % ชนะ-แพ้รวมทั้งหมด: <strong id="kpiWinRate" style="color:#4ade80;">0%</strong> | แพ้: <strong id="kpiLossRate" style="color:#fb7185;">0%</strong> <span id="kpiRateBreakdown" style="color:var(--muted);"></span>
-    </div>
+    <div class="rate-bar" id="rateSummary">กำลังคำนวณ...</div>
   </div>
-      <div class="kpi"><div class="val val-m1" id="kpiM1">0</div><div class="lbl">WIN M1</div></div>
-      <div class="kpi"><div class="val val-loss" id="kpiLoss">0</div><div class="lbl">LOSS</div></div>
+
+  <!-- Max Consecutive Streaks (WIN M1 & LOSS) -->
+  <div class="streak-grid">
+    <div class="streak-card">
+      <div class="s-val val-m1" id="streakM1">0</div>
+      <div class="s-lbl">ชนะ M1 ติดต่อกันสูงสุด</div>
+      <div class="s-sub" id="streakM1Freq">WIN M1 Streak</div>
+    </div>
+    <div class="streak-card">
+      <div class="s-val val-loss" id="streakLoss">0</div>
+      <div class="s-lbl">แพ้ติดต่อกันสูงสุด</div>
+      <div class="s-sub" id="streakLossFreq">LOSS Streak</div>
     </div>
   </div>
 
@@ -331,10 +399,9 @@
     </div>
 
     <div class="card">
-      <div class="card-title">
-        <span>ช่วงเวลาแนะนำ (คำนวณจาก % WIN M1 รายชั่วโมง)</span>
-      </div>
-      <div id="timeSlotSummary"></div>
+      <div class="card-title"><span>ช่วงเวลาแนะนำ (คำนวณจาก % WIN M1 รายชั่วโมง)</span></div>
+      <div style="font-size:11px; color:#fcd34d; margin-bottom:8px;">★ ควรเข้าเล่น 3 ลำดับแรก (M1 % สูงสุด)</div>
+      <div id="bestHoursList"></div>
     </div>
 
     <div class="card">
@@ -361,18 +428,15 @@
       <div class="card-title"><span>อัปเดตด้วยไฟล์ Notepad (.txt)</span></div>
       <label class="file-drop" for="fileInput">
         <strong>แตะเพื่อเลือกไฟล์ .txt</strong>
-        รองรับไฟล์ UTF-8 จาก Notepad ที่เป็นชุด 3 บรรทัด/ไม้
+        รองรับทั้งไฟล์ 3 บรรทัด/ไม้ (SALA VIP) และข้อความก๊อปดิบจาก Santa VVIP
         <input type="file" id="fileInput" accept=".txt,text/plain" style="display:none" />
       </label>
       <div id="updateStatus" class="status-msg"></div>
     </div>
 
     <div class="card">
-      <div class="card-title">
-        <span>หรือวางข้อความจากแอปโดยตรง</span>
-        <button class="btn btn-secondary" id="btnClearTextarea" type="button" style="padding:5px 10px; font-size:11px;">ล้างช่องวาง</button>
-      </div>
-      <textarea id="rawTextarea" rows="7" placeholder="วางข้อความจาก SALA VIP THAILAND ที่นี่..."></textarea>
+      <div class="card-title"><span>หรือวางข้อความจากแอปโดยตรง</span></div>
+      <textarea id="rawTextarea" rows="7" placeholder="วางข้อความจาก SALA VIP หรือ Santa VVIP ที่นี่..."></textarea>
       <button class="btn btn-block" id="btnParseText">ประมวลผลและบันทึกทับข้อมูลเดิม</button>
       <button class="btn btn-secondary btn-block" id="btnResetDefault">รีเซ็ตกลับเป็นข้อมูลเริ่มต้น (300 ไม้)</button>
     </div>
@@ -385,7 +449,7 @@
     }
 
     const DEFAULT_RECORDS = [{"asset": "Apple (OTC)", "time": "19:18", "result": "WIN M2"}, {"asset": "Arbitrum (OTC)", "time": "19:15", "result": "WIN M1"}, {"asset": "Klarna Group plc (OTC)", "time": "19:10", "result": "LOSS"}, {"asset": "AUD/USD (OTC)", "time": "19:06", "result": "WIN M2"}, {"asset": "HBAR (OTC)", "time": "19:01", "result": "WIN M3"}, {"asset": "AUD/NZD (OTC)", "time": "18:56", "result": "LOSS"}, {"asset": "Ripple (OTC)", "time": "18:53", "result": "WIN M1"}, {"asset": "AUD/CHF (OTC)", "time": "18:50", "result": "WIN M1"}, {"asset": "Sei (OTC)", "time": "18:47", "result": "WIN M1"}, {"asset": "GBP/USD (OTC)", "time": "18:42", "result": "WIN M3"}, {"asset": "NOK/JPY (OTC)", "time": "18:39", "result": "WIN M1"}, {"asset": "FET (OTC)", "time": "18:34", "result": "LOSS"}, {"asset": "DYDX (OTC)", "time": "18:29", "result": "WIN M3"}, {"asset": "ORDI (OTC)", "time": "18:26", "result": "WIN M1"}, {"asset": "Render (OTC)", "time": "18:23", "result": "WIN M1"}, {"asset": "JP 225 (OTC)", "time": "18:19", "result": "WIN M2"}, {"asset": "JPY/THB (OTC)", "time": "18:16", "result": "WIN M1"}, {"asset": "US 30 (OTC)", "time": "18:12", "result": "WIN M2"}, {"asset": "EUR/NZD (OTC)", "time": "18:09", "result": "WIN M1"}, {"asset": "GE Vernova Inc (OTC)", "time": "18:05", "result": "WIN M2"}, {"asset": "Magnificent 7 (OTC)", "time": "18:00", "result": "LOSS"}, {"asset": "Decentraland (OTC)", "time": "17:57", "result": "WIN M1"}, {"asset": "NZD/CAD (OTC)", "time": "17:54", "result": "WIN M1"}, {"asset": "GBP/JPY (OTC)", "time": "17:49", "result": "WIN M3"}, {"asset": "Graph (OTC)", "time": "17:45", "result": "WIN M2"}, {"asset": "Labubu (OTC)", "time": "17:41", "result": "WIN M2"}, {"asset": "Sui (OTC)", "time": "17:38", "result": "WIN M1"}, {"asset": "OpenAI (OTC)", "time": "17:34", "result": "WIN M2"}, {"asset": "IOTA (OTC)", "time": "17:30", "result": "WIN M2"}, {"asset": "USD/BDT (OTC)", "time": "17:26", "result": "WIN M2"}, {"asset": "Litecoin (OTC)", "time": "17:22", "result": "WIN M2"}, {"asset": "USD/SAR (OTC)", "time": "17:19", "result": "WIN M1"}, {"asset": "Ondo (OTC)", "time": "17:16", "result": "WIN M1"}, {"asset": "TRON/USD (OTC)", "time": "17:11", "result": "LOSS"}, {"asset": "TRUMP Coin (OTC)", "time": "17:07", "result": "WIN M2"}, {"asset": "Amazon (OTC)", "time": "17:04", "result": "WIN M1"}, {"asset": "USD/CHF (OTC)", "time": "17:00", "result": "WIN M2"}, {"asset": "Western Digital Corporation (OTC)", "time": "16:56", "result": "WIN M2"}, {"asset": "USD/PHP (OTC)", "time": "16:53", "result": "WIN M1"}, {"asset": "Vaulta (OTC)", "time": "16:50", "result": "WIN M1"}, {"asset": "Ronin (OTC)", "time": "16:47", "result": "WIN M1"}, {"asset": "Worldcoin (OTC)", "time": "16:43", "result": "WIN M2"}, {"asset": "Cannabis (OTC)", "time": "16:39", "result": "WIN M2"}, {"asset": "USD/IDR (OTC)", "time": "16:35", "result": "WIN M2"}, {"asset": "Raydium (OTC)", "time": "16:32", "result": "WIN M1"}, {"asset": "Anthropic (OTC)", "time": "16:28", "result": "WIN M2"}, {"asset": "EUR/JPY (OTC)", "time": "16:25", "result": "WIN M1"}, {"asset": "JP 225 (OTC)", "time": "16:22", "result": "WIN M1"}, {"asset": "EUR/GBP (OTC)", "time": "16:19", "result": "WIN M1"}, {"asset": "Arbitrum (OTC)", "time": "16:16", "result": "WIN M1"}, {"asset": "Micron Technology, Inc. (OTC)", "time": "16:12", "result": "WIN M2"}, {"asset": "SpaceX (OTC)", "time": "16:08", "result": "WIN M2"}, {"asset": "Meta (OTC)", "time": "16:05", "result": "WIN M1"}, {"asset": "SOL/USD (OTC)", "time": "16:02", "result": "WIN M1"}, {"asset": "USD/JPY (OTC)", "time": "15:59", "result": "WIN M1"}, {"asset": "CAD/JPY (OTC)", "time": "15:54", "result": "WIN M3"}, {"asset": "EUR/NZD (OTC)", "time": "15:49", "result": "WIN M3"}, {"asset": "แพลทินัม (OTC)", "time": "15:46", "result": "WIN M1"}, {"asset": "Klarna Group plc (OTC)", "time": "15:43", "result": "WIN M1"}, {"asset": "Pepe (OTC)", "time": "15:40", "result": "WIN M1"}, {"asset": "AUD/NZD (OTC)", "time": "15:37", "result": "WIN M1"}, {"asset": "Injective (OTC)", "time": "15:34", "result": "WIN M1"}, {"asset": "ICP (OTC)", "time": "15:31", "result": "WIN M1"}, {"asset": "XAGUSD (OTC)", "time": "15:28", "result": "WIN M1"}, {"asset": "Nvidia (OTC)", "time": "15:25", "result": "WIN M1"}, {"asset": "Pudgy Penguins (OTC)", "time": "15:20", "result": "WIN M3"}, {"asset": "DOGECOIN (OTC)", "time": "15:16", "result": "WIN M2"}, {"asset": "Render (OTC)", "time": "15:13", "result": "WIN M1"}, {"asset": "Formula One Group (OTC)", "time": "15:09", "result": "WIN M2"}, {"asset": "Google (OTC)", "time": "15:04", "result": "LOSS"}, {"asset": "USD/THB (OTC)", "time": "15:01", "result": "WIN M1"}, {"asset": "GBP/USD (OTC)", "time": "14:57", "result": "WIN M2"}, {"asset": "USD/BDT (OTC)", "time": "14:54", "result": "WIN M1"}, {"asset": "Microsoft Corporation (OTC)", "time": "14:49", "result": "LOSS"}, {"asset": "NZD/CAD (OTC)", "time": "14:46", "result": "WIN M1"}, {"asset": "GBP/CAD (OTC)", "time": "14:43", "result": "WIN M1"}, {"asset": "CAD/CHF (OTC)", "time": "14:40", "result": "WIN M1"}, {"asset": "Morgan Stanley (OTC)", "time": "14:37", "result": "WIN M1"}, {"asset": "USD/BOB (OTC)", "time": "14:33", "result": "WIN M2"}, {"asset": "USD/SGD (OTC)", "time": "14:28", "result": "LOSS"}, {"asset": "EUR/USD (OTC)", "time": "14:25", "result": "WIN M1"}, {"asset": "Coca-Cola Company (OTC)", "time": "14:22", "result": "WIN M1"}, {"asset": "Dash (OTC)", "time": "14:17", "result": "WIN M3"}, {"asset": "GBP/JPY (OTC)", "time": "14:12", "result": "LOSS"}, {"asset": "Amazon (OTC)", "time": "14:07", "result": "LOSS"}, {"asset": "GER 30 (OTC)", "time": "14:04", "result": "WIN M1"}, {"asset": "Intel Corporation (OTC)", "time": "14:01", "result": "WIN M1"}, {"asset": "EUR/GBP (OTC)", "time": "13:58", "result": "WIN M1"}, {"asset": "Stacks (OTC)", "time": "13:54", "result": "WIN M2"}, {"asset": "Meta (OTC)", "time": "13:51", "result": "WIN M1"}, {"asset": "OpenAI (OTC)", "time": "13:46", "result": "LOSS"}, {"asset": "XAUUSD (OTC)", "time": "13:43", "result": "WIN M1"}, {"asset": "Alibaba Group Holding (OTC)", "time": "13:39", "result": "WIN M2"}, {"asset": "ICP (OTC)", "time": "13:34", "result": "WIN M3"}, {"asset": "Decentraland (OTC)", "time": "13:31", "result": "WIN M1"}, {"asset": "AUD/JPY (OTC)", "time": "13:28", "result": "WIN M1"}, {"asset": "Goldman Sachs Group, Inc. (OTC)", "time": "13:25", "result": "WIN M1"}, {"asset": "Worldcoin (OTC)", "time": "13:22", "result": "WIN M1"}, {"asset": "AUD/CHF (OTC)", "time": "13:18", "result": "WIN M2"}, {"asset": "NZD/USD (OTC)", "time": "13:13", "result": "WIN M3"}, {"asset": "Magnificent 7 (OTC)", "time": "13:08", "result": "WIN M3"}, {"asset": "GBP/CHF (OTC)", "time": "13:04", "result": "WIN M2"}, {"asset": "USD/SEK (OTC)", "time": "13:00", "result": "WIN M2"}, {"asset": "USD/PHP (OTC)", "time": "12:55", "result": "LOSS"}, {"asset": "ORDI (OTC)", "time": "12:52", "result": "WIN M1"}, {"asset": "Bitcoin Cash (OTC)", "time": "12:47", "result": "WIN M3"}, {"asset": "AUS 200 (OTC)", "time": "12:43", "result": "WIN M2"}, {"asset": "NOK/JPY (OTC)", "time": "12:40", "result": "WIN M1"}, {"asset": "EUR/THB (OTC)", "time": "12:35", "result": "LOSS"}, {"asset": "แพลเลเดียม (OTC)", "time": "12:32", "result": "WIN M1"}, {"asset": "USD/SGD (OTC)", "time": "12:29", "result": "WIN M1"}, {"asset": "XAGUSD (OTC)", "time": "12:24", "result": "WIN M3"}, {"asset": "TRUMP Coin (OTC)", "time": "12:20", "result": "WIN M2"}, {"asset": "Graph (OTC)", "time": "12:16", "result": "WIN M2"}, {"asset": "CHFNOK (OTC)", "time": "12:12", "result": "WIN M2"}, {"asset": "USD/CLP (OTC)", "time": "12:09", "result": "WIN M1"}, {"asset": "USD/TRY (OTC)", "time": "12:06", "result": "WIN M1"}, {"asset": "SOL/USD (OTC)", "time": "12:02", "result": "WIN M2"}, {"asset": "Nvidia (OTC)", "time": "11:58", "result": "WIN M2"}, {"asset": "Amazon (OTC)", "time": "11:53", "result": "WIN M3"}, {"asset": "แก๊สธรรมชาติ (OTC)", "time": "11:50", "result": "WIN M1"}, {"asset": "NEAR (OTC)", "time": "11:47", "result": "WIN M1"}, {"asset": "US 30 (OTC)", "time": "11:44", "result": "WIN M1"}, {"asset": "JPMorgan Chase & Co. (OTC)", "time": "11:41", "result": "WIN M1"}, {"asset": "VISA (OTC)", "time": "11:38", "result": "WIN M1"}, {"asset": "Ondo (OTC)", "time": "11:34", "result": "WIN M2"}, {"asset": "USD/DOP (OTC)", "time": "11:31", "result": "WIN M1"}, {"asset": "Sui (OTC)", "time": "11:28", "result": "WIN M1"}, {"asset": "XAUUSD (OTC)", "time": "11:25", "result": "WIN M1"}, {"asset": "Arbitrum (OTC)", "time": "11:21", "result": "WIN M2"}, {"asset": "USD/ARS (OTC)", "time": "11:18", "result": "WIN M1"}, {"asset": "GBP/USD (OTC)", "time": "11:14", "result": "WIN M2"}, {"asset": "Intel Corporation (OTC)", "time": "11:11", "result": "WIN M1"}, {"asset": "EUR/GBP (OTC)", "time": "11:07", "result": "WIN M2"}, {"asset": "Stacks (OTC)", "time": "11:02", "result": "LOSS"}, {"asset": "NZD/USD (OTC)", "time": "10:59", "result": "WIN M1"}, {"asset": "Bitcoin Cash (OTC)", "time": "10:55", "result": "WIN M2"}, {"asset": "USD/PLN (OTC)", "time": "10:52", "result": "WIN M1"}, {"asset": "DOGECOIN (OTC)", "time": "10:48", "result": "WIN M2"}, {"asset": "EUR/AUD (OTC)", "time": "10:45", "result": "WIN M1"}, {"asset": "EU 50 (OTC)", "time": "10:40", "result": "WIN M3"}, {"asset": "MELANIA Coin (OTC)", "time": "10:37", "result": "WIN M1"}, {"asset": "Immutable (OTC)", "time": "10:34", "result": "WIN M1"}, {"asset": "TAO (OTC)", "time": "10:30", "result": "WIN M2"}, {"asset": "USD/CHF (OTC)", "time": "10:27", "result": "WIN M1"}, {"asset": "USD/SEK (OTC)", "time": "10:24", "result": "WIN M1"}, {"asset": "HK 33 (OTC)", "time": "10:19", "result": "LOSS"}, {"asset": "USD/CAD (OTC)", "time": "10:16", "result": "WIN M1"}, {"asset": "FR 40 (OTC)", "time": "10:13", "result": "WIN M1"}, {"asset": "TRUMP Coin (OTC)", "time": "10:09", "result": "WIN M2"}, {"asset": "Nvidia (OTC)", "time": "10:06", "result": "WIN M1"}, {"asset": "US2000 (OTC)", "time": "10:02", "result": "WIN M2"}, {"asset": "GE Vernova Inc (OTC)", "time": "09:58", "result": "WIN M2"}, {"asset": "EUR/USD (OTC)", "time": "09:54", "result": "WIN M2"}, {"asset": "USD/BOB (OTC)", "time": "09:50", "result": "WIN M2"}, {"asset": "CHFNOK (OTC)", "time": "09:45", "result": "LOSS"}, {"asset": "Western Digital Corporation (OTC)", "time": "09:42", "result": "WIN M1"}, {"asset": "Terra Classic (OTC)", "time": "09:38", "result": "WIN M2"}, {"asset": "แก๊สธรรมชาติ (OTC)", "time": "09:35", "result": "WIN M1"}, {"asset": "US 30 (OTC)", "time": "09:31", "result": "WIN M2"}, {"asset": "Jupiter (OTC)", "time": "09:27", "result": "WIN M2"}, {"asset": "Raydium (OTC)", "time": "09:24", "result": "WIN M1"}, {"asset": "VISA (OTC)", "time": "09:20", "result": "WIN M2"}, {"asset": "DYDX (OTC)", "time": "09:16", "result": "WIN M2"}, {"asset": "Microsoft Corporation (OTC)", "time": "09:12", "result": "WIN M2"}, {"asset": "EUR/CAD (OTC)", "time": "09:07", "result": "LOSS"}, {"asset": "Goldman Sachs Group, Inc. (OTC)", "time": "09:03", "result": "WIN M2"}, {"asset": "McDonald's Corporation (OTC)", "time": "09:00", "result": "WIN M1"}, {"asset": "Stacks (OTC)", "time": "08:57", "result": "WIN M1"}, {"asset": "USD/BRL (OTC)", "time": "08:54", "result": "WIN M1"}, {"asset": "น้ำตาล (OTC)", "time": "08:50", "result": "WIN M2"}, {"asset": "Fartcoin (OTC)", "time": "08:46", "result": "WIN M2"}, {"asset": "Render (OTC)", "time": "08:43", "result": "WIN M1"}, {"asset": "GBP/CAD (OTC)", "time": "08:38", "result": "WIN M3"}, {"asset": "โกโก้ (OTC)", "time": "08:35", "result": "WIN M1"}, {"asset": "USD/CHF (OTC)", "time": "08:32", "result": "WIN M1"}, {"asset": "Coca-Cola Company (OTC)", "time": "08:29", "result": "WIN M1"}, {"asset": "ORDI (OTC)", "time": "08:24", "result": "WIN M3"}, {"asset": "MELANIA Coin (OTC)", "time": "08:19", "result": "LOSS"}, {"asset": "TRON/USD (OTC)", "time": "08:15", "result": "WIN M2"}, {"asset": "Ronin (OTC)", "time": "08:12", "result": "WIN M1"}, {"asset": "Polygon (OTC)", "time": "08:09", "result": "WIN M1"}, {"asset": "GBP/USD (OTC)", "time": "08:06", "result": "WIN M1"}, {"asset": "JPMorgan Chase & Co. (OTC)", "time": "08:03", "result": "WIN M1"}, {"asset": "Intel Corporation (OTC)", "time": "08:00", "result": "WIN M1"}, {"asset": "Cosmos (OTC)", "time": "07:55", "result": "LOSS"}, {"asset": "HK 33 (OTC)", "time": "07:50", "result": "WIN M3"}, {"asset": "US 100 (OTC)", "time": "07:47", "result": "WIN M1"}, {"asset": "EUR/JPY (OTC)", "time": "07:42", "result": "WIN M3"}, {"asset": "Snap Inc. (OTC)", "time": "07:37", "result": "WIN M3"}, {"asset": "AIG (OTC)", "time": "07:32", "result": "LOSS"}, {"asset": "UKOUSD (OTC)", "time": "07:27", "result": "LOSS"}, {"asset": "US 30 (OTC)", "time": "07:23", "result": "WIN M2"}, {"asset": "USD/HKD (OTC)", "time": "07:18", "result": "WIN M3"}, {"asset": "GBP/NZD (OTC)", "time": "07:13", "result": "WIN M3"}, {"asset": "GBP/AUD (OTC)", "time": "07:10", "result": "WIN M1"}, {"asset": "Raydium (OTC)", "time": "07:06", "result": "WIN M2"}, {"asset": "EUR/USD (OTC)", "time": "07:01", "result": "WIN M3"}, {"asset": "Anthropic (OTC)", "time": "06:55", "result": "WIN M1"}, {"asset": "USD/ARS (OTC)", "time": "06:51", "result": "WIN M2"}, {"asset": "Labubu (OTC)", "time": "06:48", "result": "WIN M1"}, {"asset": "Tesla (OTC)", "time": "06:45", "result": "WIN M1"}, {"asset": "Airlines (OTC)", "time": "06:42", "result": "WIN M1"}, {"asset": "USD/IDR (OTC)", "time": "06:39", "result": "WIN M1"}, {"asset": "Nike, Inc. (OTC)", "time": "06:34", "result": "WIN M3"}, {"asset": "โกโก้ (OTC)", "time": "06:29", "result": "LOSS"}, {"asset": "USD/NGN (OTC)", "time": "06:26", "result": "WIN M1"}, {"asset": "Palantir Technologies Inc. (OTC)", "time": "06:23", "result": "WIN M1"}, {"asset": "USD/CAD (OTC)", "time": "06:20", "result": "WIN M1"}, {"asset": "USD/BOB (OTC)", "time": "06:17", "result": "WIN M1"}, {"asset": "US 500 (OTC)", "time": "06:14", "result": "WIN M1"}, {"asset": "Terra Classic (OTC)", "time": "06:11", "result": "WIN M1"}, {"asset": "ETH/USD (OTC)", "time": "06:08", "result": "WIN M1"}, {"asset": "USD/TRY (OTC)", "time": "06:05", "result": "WIN M1"}, {"asset": "USD/CHF (OTC)", "time": "06:02", "result": "WIN M1"}, {"asset": "Ondo (OTC)", "time": "05:59", "result": "WIN M1"}, {"asset": "JPMorgan Chase & Co. (OTC)", "time": "05:55", "result": "WIN M2"}, {"asset": "AUD/CHF (OTC)", "time": "05:52", "result": "WIN M1"}, {"asset": "USD/JPY (OTC)", "time": "05:49", "result": "WIN M1"}, {"asset": "Stacks (OTC)", "time": "05:46", "result": "WIN M1"}, {"asset": "USD/THB (OTC)", "time": "05:43", "result": "WIN M1"}, {"asset": "USD/COP (OTC)", "time": "05:39", "result": "WIN M2"}, {"asset": "GBP/CHF (OTC)", "time": "05:36", "result": "WIN M1"}, {"asset": "US 30 (OTC)", "time": "05:32", "result": "WIN M2"}, {"asset": "Render (OTC)", "time": "05:29", "result": "WIN M1"}, {"asset": "แพลทินัม (OTC)", "time": "05:26", "result": "WIN M1"}, {"asset": "Pudgy Penguins (OTC)", "time": "05:23", "result": "WIN M1"}, {"asset": "NZD/JPY (OTC)", "time": "05:19", "result": "WIN M2"}, {"asset": "Intel Corporation (OTC)", "time": "05:14", "result": "LOSS"}, {"asset": "USD/ZAR (OTC)", "time": "05:10", "result": "WIN M2"}, {"asset": "USD/ARS (OTC)", "time": "05:06", "result": "WIN M2"}, {"asset": "Pyth (OTC)", "time": "05:02", "result": "WIN M2"}, {"asset": "USD/VND (OTC)", "time": "04:57", "result": "WIN M3"}, {"asset": "Airlines (OTC)", "time": "04:54", "result": "WIN M1"}, {"asset": "AIG (OTC)", "time": "04:50", "result": "WIN M2"}, {"asset": "Vaulta (OTC)", "time": "04:46", "result": "WIN M2"}, {"asset": "Labubu (OTC)", "time": "04:43", "result": "WIN M1"}, {"asset": "Sei (OTC)", "time": "04:38", "result": "WIN M3"}, {"asset": "Snap Inc. (OTC)", "time": "04:34", "result": "WIN M2"}, {"asset": "VISA (OTC)", "time": "04:30", "result": "WIN M2"}, {"asset": "GER 30 (OTC)", "time": "04:26", "result": "WIN M2"}, {"asset": "USD/PLN (OTC)", "time": "04:22", "result": "WIN M2"}, {"asset": "USD/CAD (OTC)", "time": "04:18", "result": "WIN M2"}, {"asset": "AUD/CAD (OTC)", "time": "04:15", "result": "WIN M1"}, {"asset": "USD/NOK (OTC)", "time": "04:10", "result": "LOSS"}, {"asset": "USD/DOP (OTC)", "time": "04:06", "result": "WIN M2"}, {"asset": "Celestia (OTC)", "time": "04:03", "result": "WIN M1"}, {"asset": "US2000 (OTC)", "time": "03:58", "result": "LOSS"}, {"asset": "AUD/CHF (OTC)", "time": "03:54", "result": "WIN M2"}, {"asset": "USD/JPY (OTC)", "time": "03:49", "result": "WIN M3"}, {"asset": "Magnificent 7 (OTC)", "time": "03:46", "result": "WIN M1"}, {"asset": "XAGUSD (OTC)", "time": "03:43", "result": "WIN M1"}, {"asset": "Arbitrum (OTC)", "time": "03:39", "result": "WIN M2"}, {"asset": "Raydium (OTC)", "time": "03:34", "result": "WIN M3"}, {"asset": "USD/NGN (OTC)", "time": "03:31", "result": "WIN M1"}, {"asset": "FET (OTC)", "time": "03:27", "result": "WIN M2"}, {"asset": "EUR/CHF (OTC)", "time": "03:23", "result": "WIN M2"}, {"asset": "Jupiter (OTC)", "time": "03:20", "result": "WIN M1"}, {"asset": "NZD/JPY (OTC)", "time": "03:17", "result": "WIN M1"}, {"asset": "Litecoin (OTC)", "time": "03:13", "result": "WIN M2"}, {"asset": "Stacks (OTC)", "time": "03:08", "result": "LOSS"}, {"asset": "Coca-Cola Company (OTC)", "time": "03:03", "result": "WIN M3"}, {"asset": "Render (OTC)", "time": "02:59", "result": "WIN M2"}, {"asset": "Nike, Inc. (OTC)", "time": "02:56", "result": "WIN M1"}, {"asset": "Polkadot (OTC)", "time": "02:53", "result": "WIN M1"}, {"asset": "USD/PHP (OTC)", "time": "02:50", "result": "WIN M1"}, {"asset": "USD/SEK (OTC)", "time": "02:45", "result": "WIN M3"}, {"asset": "HBAR (OTC)", "time": "02:40", "result": "WIN M3"}, {"asset": "Pudgy Penguins (OTC)", "time": "02:37", "result": "WIN M1"}, {"asset": "Hyperliquid (OTC)", "time": "02:34", "result": "WIN M1"}, {"asset": "EUR/THB (OTC)", "time": "02:30", "result": "WIN M2"}, {"asset": "NZD/USD (OTC)", "time": "02:26", "result": "WIN M2"}, {"asset": "Cannabis (OTC)", "time": "02:21", "result": "LOSS"}, {"asset": "USD/ARS (OTC)", "time": "02:18", "result": "WIN M1"}, {"asset": "USD/CAD (OTC)", "time": "02:13", "result": "WIN M3"}, {"asset": "Airlines (OTC)", "time": "02:10", "result": "WIN M1"}, {"asset": "Casino (OTC)", "time": "02:05", "result": "WIN M3"}, {"asset": "Goldman Sachs Group, Inc. (OTC)", "time": "02:00", "result": "WIN M3"}, {"asset": "USD/MXN (OTC)", "time": "01:56", "result": "WIN M2"}, {"asset": "Intel Corporation (OTC)", "time": "01:53", "result": "WIN M1"}, {"asset": "GER 30 (OTC)", "time": "01:48", "result": "WIN M3"}, {"asset": "US2000 (OTC)", "time": "01:43", "result": "WIN M3"}, {"asset": "XAGUSD (OTC)", "time": "01:38", "result": "LOSS"}, {"asset": "Ripple (OTC)", "time": "01:34", "result": "WIN M2"}, {"asset": "AUD/CHF (OTC)", "time": "01:30", "result": "WIN M2"}, {"asset": "AUD/JPY (OTC)", "time": "01:27", "result": "WIN M1"}, {"asset": "Western Digital Corporation (OTC)", "time": "01:24", "result": "WIN M1"}, {"asset": "Apple (OTC)", "time": "01:19", "result": "WIN M3"}, {"asset": "PEN/USD (OTC)", "time": "01:16", "result": "WIN M1"}, {"asset": "Graph (OTC)", "time": "01:12", "result": "WIN M2"}, {"asset": "USD/BDT (OTC)", "time": "01:08", "result": "WIN M2"}, {"asset": "USOUSD (OTC)", "time": "01:05", "result": "WIN M1"}, {"asset": "EUR/NZD (OTC)", "time": "01:00", "result": "LOSS"}, {"asset": "Dash (OTC)", "time": "00:55", "result": "LOSS"}, {"asset": "Dogwifhat (OTC)", "time": "00:50", "result": "WIN M3"}, {"asset": "GBP/JPY (OTC)", "time": "00:47", "result": "WIN M1"}, {"asset": "EUR/CHF (OTC)", "time": "00:44", "result": "WIN M1"}, {"asset": "USD/PHP (OTC)", "time": "00:41", "result": "WIN M1"}, {"asset": "USD/MYR (OTC)", "time": "00:38", "result": "WIN M1"}, {"asset": "CAD/CHF (OTC)", "time": "00:35", "result": "WIN M1"}];
-    const STORAGE_KEY = 'sala_vip_records_v1';
+    const STORAGE_KEY = 'sala_vip_records_v2_teal';
 
     let records = [];
     let assetStats = [];
@@ -418,6 +482,81 @@
       if (s.win_m1 === 1 && s.m1_rate === 1) return { label: 'Tier 4 (M1 1/1)', cls: 't4', color: 'var(--t4-tx)' };
       if (s.win_m1 === 1) return { label: 'Tier 5 (M1 = 1 ไม้)', cls: 't4', color: 'var(--t4-tx)' };
       return { label: 'ไม่พบ WIN M1', cls: 'no', color: 'var(--no-tx)' };
+    }
+
+    function computeStreaks(recs) {
+      let curM1 = 0, maxM1 = 0, maxM1Count = 0;
+      let curLoss = 0, maxLoss = 0, maxLossCount = 0;
+      const m1Runs = [];
+      const lossRuns = [];
+
+      for (const r of recs) {
+        const res = (r.result || '').trim().toUpperCase();
+        if (res === 'WIN M1') {
+          curM1++;
+          if (curLoss > 0) { lossRuns.push(curLoss); curLoss = 0; }
+        } else if (res === 'LOSS') {
+          curLoss++;
+          if (curM1 > 0) { m1Runs.push(curM1); curM1 = 0; }
+        } else {
+          if (curM1 > 0) { m1Runs.push(curM1); curM1 = 0; }
+          if (curLoss > 0) { lossRuns.push(curLoss); curLoss = 0; }
+        }
+      }
+      if (curM1 > 0) m1Runs.push(curM1);
+      if (curLoss > 0) lossRuns.push(curLoss);
+
+      if (m1Runs.length > 0) {
+        maxM1 = Math.max(...m1Runs);
+        maxM1Count = m1Runs.filter(v => v === maxM1).length;
+      }
+      if (lossRuns.length > 0) {
+        maxLoss = Math.max(...lossRuns);
+        maxLossCount = lossRuns.filter(v => v === maxLoss).length;
+      }
+      return { maxM1, maxM1Count, maxLoss, maxLossCount };
+    }
+
+    function renderBestHours(recs) {
+      const hourMap = new Map();
+      for (const r of recs) {
+        const t = (r.time || '').trim();
+        const m = t.match(/^(\d{2}):\d{2}$/);
+        if (!m) continue;
+        const hh = m[1];
+        if (!hourMap.has(hh)) hourMap.set(hh, { hh, total: 0, m1: 0 });
+        const h = hourMap.get(hh);
+        h.total++;
+        if ((r.result || '').trim().toUpperCase() === 'WIN M1') h.m1++;
+      }
+
+      const hours = Array.from(hourMap.values())
+        .filter(h => h.total >= 5)
+        .map(h => ({ ...h, rate: h.m1 / h.total }))
+        .sort((a, b) => b.rate - a.rate || b.m1 - a.m1)
+        .slice(0, 3);
+
+      const el = document.getElementById('bestHoursList');
+      if (hours.length === 0) {
+        const fallback = Array.from(hourMap.values())
+          .map(h => ({ ...h, rate: h.m1 / h.total }))
+          .sort((a, b) => b.rate - a.rate || b.m1 - a.m1)
+          .slice(0, 3);
+        el.innerHTML = fallback.map((h, i) => `
+          <div class="hour-item">
+            <div><span class="h-rank">#${i + 1}</span><span class="h-time">${h.hh}:00 - ${h.hh}:59</span></div>
+            <span class="pill pill-m1">M1: ${(h.rate * 100).toFixed(1)}% (${h.m1}/${h.total})</span>
+          </div>
+        `).join('');
+        return;
+      }
+
+      el.innerHTML = hours.map((h, i) => `
+        <div class="hour-item">
+          <div><span class="h-rank">#${i + 1}</span><span class="h-time">${h.hh}:00 - ${h.hh}:59</span></div>
+          <span class="pill pill-m1">M1: ${(h.rate * 100).toFixed(1)}% (${h.m1}/${h.total})</span>
+        </div>
+      `).join('');
     }
 
     function computeStats() {
@@ -455,21 +594,28 @@
         a.asset.localeCompare(b.asset)
       );
 
-      const totalCounted = winAll + lossAll;
-      const winPct = totalCounted > 0 ? ((winAll / totalCounted) * 100).toFixed(1) : '0.0';
-      const lossPct = totalCounted > 0 ? ((lossAll / totalCounted) * 100).toFixed(1) : '0.0';
-      const m1Pct = totalCounted > 0 ? ((winM1 / totalCounted) * 100).toFixed(1) : '0.0';
+      const totalDecided = winAll + lossAll;
+      const winPct = totalDecided > 0 ? ((winAll / totalDecided) * 100).toFixed(1) : '0.0';
+      const lossPct = totalDecided > 0 ? ((lossAll / totalDecided) * 100).toFixed(1) : '0.0';
+      const m1Pct = totalDecided > 0 ? ((winM1 / totalDecided) * 100).toFixed(1) : '0.0';
 
       document.getElementById('kpiTotal').textContent = records.length;
       document.getElementById('kpiWin').textContent = winAll;
       document.getElementById('kpiM1').textContent = winM1;
       document.getElementById('kpiLoss').textContent = lossAll;
-      document.getElementById('kpiWinRate').textContent = `${winPct}%`;
-      document.getElementById('kpiLossRate').textContent = `${lossPct}%`;
-      document.getElementById('kpiRateBreakdown').textContent = `(M1 ${m1Pct}% จาก ${totalCounted} ไม้ที่คิดผล)`;
+      document.getElementById('rateSummary').innerHTML =
+        `% ชนะ-แพ้รวมทั้งหมด: <span class="hl-win">${winPct}%</span> | แพ้: <span class="hl-loss">${lossPct}%</span> (<span class="hl-m1">M1 ${m1Pct}%</span> จาก ${totalDecided} ไม้ที่คิดผล)`;
       document.getElementById('assetCountLabel').textContent = `${assetStats.length} สินทรัพย์`;
 
-      renderTimeSlots();
+      const streaks = computeStreaks(records);
+      document.getElementById('streakM1').textContent = streaks.maxM1;
+      document.getElementById('streakM1Freq').textContent =
+        streaks.maxM1 > 0 ? `เกิดขึ้นทั้งหมด ${streaks.maxM1Count} รอบ` : 'ไม่พบสถิติ';
+      document.getElementById('streakLoss').textContent = streaks.maxLoss;
+      document.getElementById('streakLossFreq').textContent =
+        streaks.maxLoss > 0 ? `เกิดขึ้นทั้งหมด ${streaks.maxLossCount} รอบ` : 'ไม่พบสถิติ';
+
+      renderBestHours(records);
       renderTopM1();
       render100List();
       runCheck();
@@ -500,109 +646,23 @@
       if (!match) {
         box.innerHTML = `
           <div class="result-box no">
-            <div class="res-name">${escapeHtml(qRaw)}</div>
+            <div class="res-name">${qRaw}</div>
             <div class="res-tier" style="color:var(--no-tx)">ไม่พบในสถิติ</div>
           </div>`;
         return;
       }
 
-      const perfectBadges = [];
-      if (match.total > 0 && match.win_m1 === match.total) perfectBadges.push('ชนะ 100% ที่ไม้ 1 (M1)');
-      if (match.total > 0 && match.win_m2 === match.total) perfectBadges.push('ชนะ 100% ที่ไม้ 2 (M2)');
-      if (match.total > 0 && match.win_m3 === match.total) perfectBadges.push('ชนะ 100% ที่ไม้ 3 (M3)');
-
-      const perfectHtml = perfectBadges.length > 0
-        ? `<div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:5px;">${
-            perfectBadges.map(b => `<span class="badge" style="background:rgba(34,197,94,0.2); color:#86efac; border:1px solid #22c55e;">★ ${escapeHtml(b)}</span>`).join('')
-          }</div>`
-        : `<div style="margin-top:8px; font-size:11px; color:#cbd5e1; opacity:0.85;">สถานะไม้ 2–3 (100%): ไม่มี (M2 ${match.win_m2}/${match.total}, M3 ${match.win_m3}/${match.total})</div>`;
-
-      const winAllRate = match.total > 0 ? ((match.win_all / match.total) * 100).toFixed(0) : '0';
-
       box.innerHTML = `
         <div class="result-box ${match.tier.cls}">
-          <div class="res-name">${escapeHtml(match.asset)}</div>
+          <div class="res-name">${match.asset}</div>
           <div class="res-tier" style="color:${match.tier.color}">${match.tier.label}</div>
-          ${perfectHtml}
           <div class="res-grid">
             <div class="res-stat"><div class="num">${match.win_m1}</div><div class="cap">WIN M1</div></div>
             <div class="res-stat"><div class="num">${(match.m1_rate * 100).toFixed(0)}%</div><div class="cap">% M1</div></div>
             <div class="res-stat"><div class="num">${match.total}</div><div class="cap">รวม(ไม้)</div></div>
-            <div class="res-stat"><div class="num">${winAllRate}%</div><div class="cap">% ชนะรวม</div></div>
-          </div>
-          <div style="margin-top:6px; font-size:11px; color:#cbd5e1; text-align:right;">
-            M1: ${match.win_m1} | M2: ${match.win_m2} | M3: ${match.win_m3} | LOSS: ${match.loss}
+            <div class="res-stat"><div class="num">${match.loss}</div><div class="cap">LOSS</div></div>
           </div>
         </div>`;
-    }
-
-    function renderTimeSlots() {
-      const container = document.getElementById('timeSlotSummary');
-      if (!container) return;
-
-      const hourMap = new Map();
-      for (const r of records) {
-        const t = (r.time || '').trim();
-        const res = (r.result || '').trim().toUpperCase();
-        const m = t.match(/^(\d{2}):(\d{2})$/);
-        if (!m) continue;
-        const hh = m[1];
-        if (!hourMap.has(hh)) {
-          hourMap.set(hh, { hour: hh, total: 0, win_m1: 0, win_all: 0, loss: 0 });
-        }
-        const h = hourMap.get(hh);
-        h.total++;
-        if (res === 'WIN M1') { h.win_m1++; h.win_all++; }
-        else if (res === 'WIN M2' || res === 'WIN M3') { h.win_all++; }
-        else if (res === 'LOSS') { h.loss++; }
-      }
-
-      const slots = Array.from(hourMap.values()).map(h => {
-        h.m1_rate = h.total > 0 ? (h.win_m1 / h.total) * 100 : 0;
-        h.win_rate = h.total > 0 ? (h.win_all / h.total) * 100 : 0;
-        return h;
-      });
-
-      if (slots.length === 0) {
-        container.innerHTML = '<div class="empty-note">ไม่พบข้อมูลเวลาสำหรับคำนวณ</div>';
-        return;
-      }
-
-      const sortedBest = slots.slice().sort((a, b) =>
-        b.m1_rate - a.m1_rate || b.win_m1 - a.win_m1 || b.total - a.total || a.hour.localeCompare(b.hour)
-      );
-      const top3 = sortedBest.slice(0, 3);
-
-      const sortedWorst = slots.slice().sort((a, b) =>
-        a.m1_rate - b.m1_rate || b.loss - a.loss || b.total - a.total || a.hour.localeCompare(b.hour)
-      );
-      const worst1 = sortedWorst[0];
-
-      const bestHtml = top3.map((s, i) => `
-        <div class="list-item" style="border-color: var(--t1-bd); background: var(--t1-bg);">
-          <div class="left">
-            <span class="rank" style="color:var(--t1-tx); font-weight:800;">#${i + 1}</span>
-            <span class="asset-name">${s.hour}:00 - ${s.hour}:59</span>
-          </div>
-          <span class="pill pill-m1">M1: ${s.m1_rate.toFixed(1)}% (${s.win_m1}/${s.total})</span>
-        </div>
-      `).join('');
-
-      const worstHtml = `
-        <div class="list-item" style="border-color: var(--no-bd); background: var(--no-bg); margin-top:4px;">
-          <div class="left">
-            <span class="rank" style="color:var(--no-tx); font-weight:800;">✕</span>
-            <span class="asset-name">${worst1.hour}:00 - ${worst1.hour}:59</span>
-          </div>
-          <span class="pill" style="background:var(--no-bg); color:var(--no-tx); border:1px solid var(--no-bd);">M1: ${worst1.m1_rate.toFixed(1)}% (${worst1.win_m1}/${worst1.total})</span>
-        </div>`;
-
-      container.innerHTML = `
-        <div style="font-size:11px; color:var(--t1-tx); font-weight:700; margin-bottom:5px;">★ ควรเข้าเล่น 3 ลำดับแรก (M1 % สูงสุด)</div>
-        ${bestHtml}
-        <div style="font-size:11px; color:var(--no-tx); font-weight:700; margin:10px 0 5px;">⚠ ไม่ควรเข้าเล่น 1 ลำดับ (M1 % ต่ำสุด)</div>
-        ${worstHtml}
-      `;
     }
 
     function renderTopM1() {
@@ -657,7 +717,60 @@
       `).join('');
     }
 
+    function parseSantaVvip(text) {
+      const out = [];
+      const blocks = text.split(/\[\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}\]\s*SANTA VVIP[^\n]*:/i);
+      let pending = null;
+
+      for (const rawBlock of blocks) {
+        const block = rawBlock.trim();
+        if (!block) continue;
+
+        const assetMatch = block.match(/🎁\s*([^\n]+)/);
+        const timeMatch = block.match(/❄️\s*(\d{2}:\d{2})/);
+        if (assetMatch && timeMatch) {
+          pending = { asset: assetMatch[1].trim(), time: timeMatch[1].trim() };
+          continue;
+        }
+
+        if (pending) {
+          const lines = block.split(/\r?\n/).map(l => l.trim()).filter(l => l && l !== '[ Photo ]');
+          const resLine = lines[lines.length - 1] || '';
+          const resUpper = resLine.toUpperCase();
+
+          if (resUpper.includes('DOJI')) {
+            pending = null;
+            continue;
+          }
+          let mapped = null;
+          if (resUpper.includes('LOSS')) {
+            mapped = 'LOSS';
+          } else if (resUpper.includes('WIN')) {
+            if (resLine.includes('²') || /\b2\b/.test(resLine)) {
+              mapped = 'WIN M3';
+            } else if (resLine.includes('¹') || /\b1\b/.test(resLine)) {
+              mapped = 'WIN M2';
+            } else {
+              mapped = 'WIN M1';
+            }
+          }
+          if (mapped) {
+            out.push({ asset: pending.asset, time: pending.time, result: mapped });
+            pending = null;
+          }
+        }
+      }
+      return out;
+    }
+
     function parseRawText(text) {
+      // 1) Try Santa VVIP raw Telegram copy-paste format first
+      if (text.includes('SANTA VVIP') && text.includes('🎁')) {
+        const santaParsed = parseSantaVvip(text);
+        if (santaParsed.length > 0) return santaParsed;
+      }
+
+      // 2) Fallback: Standard 3-line format (SALA VIP / formatted TXT)
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
       const timeRe = /^\d{2}:\d{2}$/;
       const out = [];
@@ -681,7 +794,7 @@
 
     function applyParsed(parsed) {
       if (parsed.length === 0) {
-        showStatus('ไม่พบข้อมูลรูปแบบ 3 บรรทัด (ชื่อคู่เงิน / เวลา HH:MM / ผลลัพธ์) กรุณาตรวจสอบไฟล์', false);
+        showStatus('ไม่พบข้อมูลรูปแบบ SALA VIP (3 บรรทัด/ไม้) หรือ Santa VVIP กรุณาตรวจสอบไฟล์', false);
         return;
       }
       records = parsed;
@@ -731,13 +844,6 @@
       reader.readAsText(file, 'UTF-8');
     });
 
-    document.getElementById('btnClearTextarea').addEventListener('click', () => {
-      const ta = document.getElementById('rawTextarea');
-      ta.value = '';
-      ta.focus();
-      showStatus('ล้างช่องวางข้อความเรียบร้อยแล้ว พร้อมวางข้อมูลใหม่', true);
-    });
-
     document.getElementById('btnParseText').addEventListener('click', () => {
       applyParsed(parseRawText(document.getElementById('rawTextarea').value));
     });
@@ -748,15 +854,6 @@
       computeStats();
       showStatus('รีเซ็ตกลับเป็นข้อมูลเริ่มต้น 300 ไม้เรียบร้อยแล้ว', true);
     });
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
 
     // Init
     loadRecords();
