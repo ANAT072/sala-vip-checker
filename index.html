@@ -339,6 +339,49 @@
     .status-ok { background: var(--t1-bg); color: var(--t1-tx); border: 1px solid var(--t1-bd); display: block; }
     .status-err { background: var(--no-bg); color: var(--no-tx); border: 1px solid var(--no-bd); display: block; }
     .empty-note { text-align: center; color: var(--muted); font-size: 12px; padding: 14px; }
+
+    /* Anti-Martingale Simulator */
+    .am-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .am-field label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .am-field input {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .am-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .am-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .am-box .am-title { font-size: 11px; color: #cbd5e1; font-weight: 700; margin-bottom: 4px; }
+    .am-box .am-profit { font-size: 18px; font-weight: 800; }
+    .am-box .am-meta { font-size: 10px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+    .am-flat {
+      background: rgba(7, 17, 30, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11px;
+      color: #cbd5e1;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -402,6 +445,24 @@
       <div class="card-title"><span>ช่วงเวลาแนะนำ (คำนวณจาก % WIN M1 รายชั่วโมง)</span></div>
       <div style="font-size:11px; color:#fcd34d; margin-bottom:8px;">★ ควรเข้าเล่น 3 ลำดับแรก (M1 % สูงสุด)</div>
       <div id="bestHoursList"></div>
+    </div>
+
+
+    <div class="card">
+      <div class="card-title">
+        <span>จำลอง Anti-Martingale (ทบทุน+กำไร เฉพาะ WIN M1)</span>
+      </div>
+      <div class="am-controls">
+        <div class="am-field">
+          <label for="amBase">ทุนไม้แรก (บาท)</label>
+          <input type="number" id="amBase" value="30" min="1" step="1" />
+        </div>
+        <div class="am-field">
+          <label for="amPayout">Payout (%)</label>
+          <input type="number" id="amPayout" value="80" min="1" max="100" step="1" />
+        </div>
+      </div>
+      <div id="amResultBox"></div>
     </div>
 
     <div class="card">
@@ -619,9 +680,92 @@
         streaks.maxLoss > 0 ? `เกิดขึ้นทั้งหมด ${streaks.maxLossCount} รอบ` : 'ไม่พบสถิติ';
 
       renderBestHours(records);
+      renderAntiMartingale();
       renderTopM1();
       render100List();
       runCheck();
+    }
+
+
+    function runAntiMartingale(recs, base, payout, maxSteps) {
+      // Oldest -> newest chronological order
+      const seq = recs.slice().reverse();
+      let step = 1;
+      let stake = base;
+      let net = 0;
+      let peak = 0;
+      let maxDD = 0;
+      let completed = 0;
+      let failStep2 = 0;
+      let failStep3 = 0;
+
+      for (const r of seq) {
+        const res = (r.result || '').trim().toUpperCase();
+        if (res === 'WIN M1') {
+          const profit = stake * payout;
+          net += profit;
+          if (step === maxSteps) {
+            completed++;
+            step = 1;
+            stake = base;
+          } else {
+            stake = stake + profit; // Compound: ทุน + กำไร
+            step++;
+          }
+        } else {
+          net -= stake;
+          if (step === 2) failStep2++;
+          if (step === 3) failStep3++;
+          step = 1;
+          stake = base;
+        }
+        if (net > peak) peak = net;
+        const dd = peak - net;
+        if (dd > maxDD) maxDD = dd;
+      }
+      return { net, maxDD, completed, failStep2, failStep3 };
+    }
+
+    function renderAntiMartingale() {
+      const base = Math.max(1, parseFloat(document.getElementById('amBase').value) || 30);
+      const payoutPct = Math.min(100, Math.max(1, parseFloat(document.getElementById('amPayout').value) || 80));
+      const payout = payoutPct / 100;
+
+      const s2 = runAntiMartingale(records, base, payout, 2);
+      const s3 = runAntiMartingale(records, base, payout, 3);
+      const flatNet = records.reduce((acc, r) => {
+        const res = (r.result || '').trim().toUpperCase();
+        return acc + (res === 'WIN M1' ? base * payout : -base);
+      }, 0);
+
+      const fmt = (n) => (n >= 0 ? '+' : '') + n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const cls = (n) => (n >= 0 ? 'val-win' : 'val-loss');
+
+      document.getElementById('amResultBox').innerHTML = `
+        <div class="am-compare">
+          <div class="am-box">
+            <div class="am-title">ทบ 2 รอบ (M1 → M1)</div>
+            <div class="am-profit ${cls(s2.net)}">${fmt(s2.net)} ฿</div>
+            <div class="am-meta">
+              จบรอบ 2 ไม้: <b>${s2.completed}</b> รอบ<br/>
+              สะดุดไม้ 2: <b>${s2.failStep2}</b> รอบ<br/>
+              Drawdown สูงสุด: -${s2.maxDD.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ฿
+            </div>
+          </div>
+          <div class="am-box">
+            <div class="am-title">ทบ 3 รอบ (M1 → M1 → M1)</div>
+            <div class="am-profit ${cls(s3.net)}">${fmt(s3.net)} ฿</div>
+            <div class="am-meta">
+              จบรอบ 3 ไม้: <b>${s3.completed}</b> รอบ<br/>
+              สะดุดไม้ 2/3: <b>${s3.failStep2}/${s3.failStep3}</b> รอบ<br/>
+              Drawdown สูงสุด: -${s3.maxDD.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ฿
+            </div>
+          </div>
+        </div>
+        <div class="am-flat">
+          เทียบเล่นไม้เสมอ (ไม้ละ ${base} ฿, Payout ${payoutPct}%): <span class="${cls(flatNet)}" style="font-weight:700">${fmt(flatNet)} ฿</span>
+        </div>
+      `;
     }
 
     function normalize(str) {
@@ -862,6 +1006,9 @@
       computeStats();
       showStatus('รีเซ็ตกลับเป็นข้อมูลเริ่มต้น 300 ไม้เรียบร้อยแล้ว', true);
     });
+
+    document.getElementById('amBase').addEventListener('input', renderAntiMartingale);
+    document.getElementById('amPayout').addEventListener('input', renderAntiMartingale);
 
     // Init
     loadRecords();
