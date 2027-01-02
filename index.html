@@ -234,6 +234,12 @@
       gap: 6px;
       margin-top: 10px;
     }
+    .res-grid-sub {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
     .res-stat {
       background: rgba(0,0,0,0.28);
       border-radius: 8px;
@@ -799,6 +805,11 @@
         return;
       }
 
+      const m2Rate = match.total > 0 ? (match.win_m2 / match.total) * 100 : 0;
+      const m3Rate = match.total > 0 ? (match.win_m3 / match.total) * 100 : 0;
+      const m2Tag = match.total > 0 && match.win_m2 === match.total ? ' (100%)' : '';
+      const m3Tag = match.total > 0 && match.win_m3 === match.total ? ' (100%)' : '';
+
       box.innerHTML = `
         <div class="result-box ${match.tier.cls}">
           <div class="res-name">${match.asset}</div>
@@ -808,6 +819,10 @@
             <div class="res-stat"><div class="num">${(match.m1_rate * 100).toFixed(0)}%</div><div class="cap">% M1</div></div>
             <div class="res-stat"><div class="num">${match.total}</div><div class="cap">รวม(ไม้)</div></div>
             <div class="res-stat"><div class="num">${match.loss}</div><div class="cap">LOSS</div></div>
+          </div>
+          <div class="res-grid-sub">
+            <div class="res-stat"><div class="num">${m2Rate.toFixed(0)}%${m2Tag}</div><div class="cap">M2 % (${match.win_m2}/${match.total})</div></div>
+            <div class="res-stat"><div class="num">${m3Rate.toFixed(0)}%${m3Tag}</div><div class="cap">M3 % (${match.win_m3}/${match.total})</div></div>
           </div>
         </div>`;
     }
